@@ -5,6 +5,12 @@ namespace NotificationMaster;
 internal partial class ConfigGui
 {
     private int CustomTypeToAdd = 0;
+
+    private static void DrawRegexError(string field, string pattern)
+    {
+        if(string.IsNullOrEmpty(pattern) || ChatRuleMatcher.TryGetRegex(pattern, out _, out var error)) return;
+        ImGui.TextColored(ImGuiColors.DalamudRed, $"{field}的正規表示式有誤，這條規則不會命中：{error}");
+    }
     private static string[] compareTypesLoc = null;
     internal void DrawChatMessageGui()
     {
@@ -103,6 +109,11 @@ internal partial class ConfigGui
                     }
                     ImGui.NextColumn();
                     ImGui.Columns(1);
+                    if(elem.CompareType == 2)
+                    {
+                        DrawRegexError("寄件者", elem.SenderStr);
+                        DrawRegexError("訊息", elem.MessageStr);
+                    }
                     ImGui.Text("Exceptions:".Loc());
                     ImGui.SameLine();
                     ImGui.Checkbox("No flashing".Loc() + "##" + i, ref elem.NoFlash);
