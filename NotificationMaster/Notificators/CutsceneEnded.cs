@@ -2,6 +2,9 @@
 
 internal class CutsceneEnded : IDisposable
 {
+    /// <summary>「只在主線」選項認的 TerritoryType：w1d4_re、w1d5_re、w1d5_battle。</summary>
+    internal static readonly ushort[] MsqTerritories = [1043, 1044, 1048];
+
     private bool isInCutscene = false;
     private NotificationMaster p;
 
@@ -23,7 +26,7 @@ internal class CutsceneEnded : IDisposable
         var c = Svc.Condition[ConditionFlag.OccupiedInCutSceneEvent]
             || Svc.Condition[ConditionFlag.WatchingCutscene78];
         if(isInCutscene && !c && (!Utils.IsApplicationActivated || p.cfg.cutscene_AlwaysExecute) &&
-            (!p.cfg.cutscene_OnlyMSQ || ((ushort)Svc.ClientState.TerritoryType).EqualsAny<ushort>(1043, 1044, 1048)))
+            (!p.cfg.cutscene_OnlyMSQ || ((ushort)Svc.ClientState.TerritoryType).EqualsAny(MsqTerritories)))
         {
             if(p.cfg.cutscene_FlashTrayIcon)
             {

@@ -8,7 +8,7 @@ namespace NotificationMaster;
 internal class PartyCutsceneEnded : IDisposable
 {
     /// <summary>OnlineStatus sheet row 15 = viewing cutscene (過場動畫中).</summary>
-    private const uint OnlineStatusViewingCutscene = 15;
+    internal const uint OnlineStatusViewingCutscene = 15;
 
     private NotificationMaster p;
     private readonly Stopwatch stopwatch = new();

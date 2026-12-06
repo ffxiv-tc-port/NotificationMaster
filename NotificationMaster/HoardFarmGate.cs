@@ -11,6 +11,8 @@ internal static class HoardFarmGate
     // 台服 7.30 TerritoryType 中 PlaceName＝天之御柱、TerritoryIntendedUse＝31 的十張（1～100 層）。
     private static readonly HashSet<uint> HeavenOnHighTerritories = [770, 771, 772, 773, 774, 775, 782, 783, 784, 785];
 
+    internal static IReadOnlyCollection<uint> HeavenOnHighTerritoryIds => HeavenOnHighTerritories;
+
     internal static bool IsHeavenOnHigh(uint territoryId) => HeavenOnHighTerritories.Contains(territoryId);
 
     internal static bool Suppresses(bool hoardFarmRunning, uint territoryId)

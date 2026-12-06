@@ -92,6 +92,7 @@ public class NotificationMaster : IDalamudPlugin
             IPC = new();
             Hub = new();
             EzIPC.Init(this);
+            RowSelfCheck.Run();
 
             StartModule("gp", cfg.gp_Enable, GpNotify.Setup);
             StartModule("cutscene", cfg.cutscene_Enable, CutsceneEnded.Setup);
