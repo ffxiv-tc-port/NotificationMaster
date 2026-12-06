@@ -25,10 +25,15 @@ internal class CfPop : IDisposable
     private void Pop(ContentFinderCondition e)
     {
         PluginLog.Debug("Cf pop " + e.Name.ToString());
-        if(Svc.PluginInterface.InstalledPlugins.Any(x => x.InternalName == "AutoDuty" && x.IsLoaded && !p.AutoDutyIsStopped()))
+        var autoDutyLoaded = Svc.PluginInterface.InstalledPlugins.Any(x => x.InternalName == "AutoDuty" && x.IsLoaded);
+        if(AutoDutyGate.IsRunning(autoDutyLoaded, p.AutoDutyIsStopped, out var autoDutyError))
         {
             PluginLog.Debug($"Notification is being suppressed");
             return;
+        }
+        if(autoDutyError != null)
+        {
+            PluginLog.Information($"[NotificationMaster] 問不到 AutoDuty 是否在跑（{autoDutyError.GetType().Name}: {autoDutyError.Message}），當成已停止、照常通知。");
         }
         var hoardFarmRunning = p.HoardFarmRunning();
         var territory = e.TerritoryType.RowId;

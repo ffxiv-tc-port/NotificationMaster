@@ -55,6 +55,10 @@ internal partial class ConfigGui : IDisposable
                 else
                 {
                     PatreonBanner.DrawRight();
+                    if(p.ConfigSaveDisabled)
+                    {
+                        ImGui.TextColored(ImGuiColors.DalamudRed, "設定檔讀不到也無法備份：這次使用預設設定，變更不會存檔（原檔保持不動）。");
+                    }
                     ImGui.BeginTabBar("##NMtabs");
                     DrawTab("GP replenish".Loc(), DrawGpNotify, p.cfg.gp_Enable);
                     DrawTab("Cutscene ending".Loc(), DrawCutsceneConfig, p.cfg.cutscene_Enable);
@@ -81,7 +85,14 @@ internal partial class ConfigGui : IDisposable
             if(!open)
             {
                 p.cfg.Save();
-                Notify.Success("Configuration saved".Loc());
+                if(p.ConfigSaveDisabled)
+                {
+                    Notify.Warning("設定檔這次無法存檔（原檔讀不到也無法備份），變更只在這次遊戲中有效。");
+                }
+                else
+                {
+                    Notify.Success("Configuration saved".Loc());
+                }
             }
             ImGui.PopStyleVar();
         }

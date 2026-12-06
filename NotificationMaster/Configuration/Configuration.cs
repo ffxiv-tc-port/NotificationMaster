@@ -213,8 +213,11 @@ internal class Configuration : IEzConfig
     public void Initialize(IDalamudPluginInterface pluginInterface)
     {
         this.pluginInterface = pluginInterface;
+        chatMessage_Elements ??= [];
+        chatMessage_Elements.RemoveAll(x => x == null);
         foreach(var e in chatMessage_Elements)
         {
+            e.ChatTypes ??= [];
             if(e.ChatType != 0)
             {
                 e.ChatTypes.Add(e.ChatType);
