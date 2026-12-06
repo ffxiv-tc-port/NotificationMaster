@@ -113,6 +113,9 @@ internal unsafe class PartyFinder : IDisposable
     {
         try
         {
+            if(p.PauseUntil > Environment.TickCount64) return;
+            if(!p.cfg.partyFinder_AlwaysExecute && Utils.IsApplicationActivated) return;
+
             if(p.cfg.partyFinder_FlashTrayIcon)
             {
                 Native.Impl.FlashWindow();

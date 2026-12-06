@@ -43,6 +43,7 @@ internal partial class ConfigGui
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.partyFinder_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.partyFinder_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.partyFinder_AutoActivateWindow);
+            ImGui.Checkbox("Execute actions even if game is active".Loc(), ref p.cfg.partyFinder_AlwaysExecute);
             ForegroundWarning(p.cfg.partyFinder_AutoActivateWindow);
             DrawSoundSettings(ref p.cfg.partyFinder_SoundSettings);
         }
