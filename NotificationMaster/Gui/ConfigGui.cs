@@ -1,5 +1,4 @@
 using Dalamud.Interface.Utility;
-using ECommons.Funding;
 
 namespace NotificationMaster;
 
@@ -11,7 +10,6 @@ internal partial class ConfigGui : IDisposable
     {
         this.p = p;
         Svc.PluginInterface.UiBuilder.Draw += Draw;
-        PatreonBanner.IsOfficialPlugin = () => true;
     }
 
     public void Dispose()
@@ -54,7 +52,6 @@ internal partial class ConfigGui : IDisposable
                 }
                 else
                 {
-                    PatreonBanner.DrawRight();
                     if(p.ConfigSaveDisabled)
                     {
                         ImGui.TextColored(ImGuiColors.DalamudRed, "設定檔讀不到也無法備份：這次使用預設設定，變更不會存檔（原檔保持不動）。");
@@ -77,7 +74,6 @@ internal partial class ConfigGui : IDisposable
                     // 併進既有分頁列，不另開視窗：樞紐是「事件 x 管道」的一張表，
                     // 跟上面那些逐模組分頁是同一層級的東西。
                     DrawTab("通知樞紐", DrawHubConfig, p.cfg.hub_Enable && p.cfg.hub_Routes.Count > 0);
-                    PatreonBanner.RightTransparentTab();
                     ImGui.EndTabBar();
                 }
             }
