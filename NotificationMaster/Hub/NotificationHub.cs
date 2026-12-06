@@ -91,7 +91,7 @@ internal sealed class NotificationHub : IDisposable
             {
                 if(P?.cfg == null) return false;
                 Note(category);
-                return RouteOf(category, HubContract.Urgency.Normal).Any;
+                lock(Gate) return RouteOf(category, HubContract.Urgency.Normal).Any;
             }
             catch(Exception e)
             {
