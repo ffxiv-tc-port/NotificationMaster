@@ -30,10 +30,16 @@ internal class CfPop : IDisposable
             PluginLog.Debug($"Notification is being suppressed");
             return;
         }
-        if(p.HoardFarmRunning())
+        var hoardFarmRunning = p.HoardFarmRunning();
+        var territory = e.TerritoryType.RowId;
+        if(HoardFarmGate.Suppresses(hoardFarmRunning, territory))
         {
-            PluginLog.Information("[NotificationMaster] HoardFarm 正在自動刷寶，不通知副本排到");
+            PluginLog.Information($"[NotificationMaster] HoardFarm 正在自動刷寶且排到天之御柱（territory={territory}），不通知副本排到");
             return;
+        }
+        if(hoardFarmRunning)
+        {
+            PluginLog.Information($"[NotificationMaster] HoardFarm 開著但排到的不是天之御柱（cfc={e.RowId}, territory={territory}），照常通知");
         }
         if(p.PauseUntil > Environment.TickCount64) return;
         // 見 TataruPraiseBridge：語音提醒不跟「只在背景時通知」的規則走。

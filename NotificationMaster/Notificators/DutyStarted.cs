@@ -34,10 +34,15 @@ internal class DutyStarted : IDisposable
     {
         PluginLog.Verbose($"Duty {(recommenced ? "recommenced" : "started")}, territory={territory}");
         if(p.PauseUntil > Environment.TickCount64) return;
-        if(p.HoardFarmRunning())
+        var hoardFarmRunning = p.HoardFarmRunning();
+        if(HoardFarmGate.Suppresses(hoardFarmRunning, territory))
         {
-            PluginLog.Information("[NotificationMaster] HoardFarm 正在自動刷寶，不通知任務開始");
+            PluginLog.Information($"[NotificationMaster] HoardFarm 正在自動刷寶且在天之御柱（territory={territory}），不通知任務開始");
             return;
+        }
+        if(hoardFarmRunning)
+        {
+            PluginLog.Information($"[NotificationMaster] HoardFarm 開著但開始的不是天之御柱（territory={territory}），照常通知");
         }
         // 🔴 刻意放在「遊戲是否在前景」的判斷之前：語音提醒是給正在玩的人聽的，
         // 跟著「只在背景時通知」的規則走的話，開著遊戲反而永遠不出聲，看起來像壞掉。
