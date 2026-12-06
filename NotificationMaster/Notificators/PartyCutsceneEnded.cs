@@ -61,21 +61,35 @@ internal class PartyCutsceneEnded : IDisposable
             stopwatch.Reset();
             return;
         }
+        var selfWatching = IsLocalPlayerInCutscene();
         if(IsAnyPartyMemberWatchingCutscene(localPlayer.EntityId))
         {
             if(!stopwatch.IsRunning)
             {
                 PluginLog.Verbose("Party member started watching a cutscene");
                 stopwatch.Restart();
+                selfCutsceneTime = TimeSpan.Zero;
             }
+            else
+            {
+                AccumulateSelfCutscene();
+            }
+            lastSampleAt = stopwatch.Elapsed;
+            lastSampleSelfWatching = selfWatching;
         }
         else if(stopwatch.IsRunning)
         {
+            AccumulateSelfCutscene();
             var elapsed = stopwatch.Elapsed;
             stopwatch.Reset();
             PluginLog.Verbose($"Party members finished the cutscene after {elapsed.TotalSeconds:F0} seconds");
-            // ignore short transition states to avoid false positives
-            if(elapsed >= TimeSpan.FromSeconds(Math.Max(1, p.cfg.partyCutscene_MinSeconds)))
+            var skip = p.cfg.partyCutscene_SkipIfSelfWatching;
+            var notify = PartyCutsceneGate.ShouldNotify(elapsed, selfCutsceneTime, selfWatching, skip, p.cfg.partyCutscene_MinSeconds);
+            if(!notify && skip && elapsed >= TimeSpan.FromSeconds(Math.Max(1, p.cfg.partyCutscene_MinSeconds)))
+            {
+                PluginLog.Information($"[隊友過場] 等了 {elapsed.TotalSeconds:F1} 秒，但你自己也在過場中 {selfCutsceneTime.TotalSeconds:F1} 秒（結束時{(selfWatching ? "仍在" : "不在")}過場），不通知；可在設定關閉「自己也在看過場時不通知」。");
+            }
+            if(notify)
             {
                 // 見 TataruPraiseBridge：語音提醒不跟「只在背景時通知」的規則走。
                 if(p.cfg.partyCutscene_TataruPraise) TataruPraiseBridge.Praise(TataruPraiseBridge.CategoryCutsceneEnded);
@@ -83,6 +97,21 @@ internal class PartyCutsceneEnded : IDisposable
             }
         }
     }
+
+    // 計時期間本地玩家在過場的累計時間：以取樣區間左端點的狀態計入（取樣間隔約 200 毫秒）。
+    private TimeSpan selfCutsceneTime = TimeSpan.Zero;
+    private TimeSpan lastSampleAt = TimeSpan.Zero;
+    private bool lastSampleSelfWatching = false;
+
+    private void AccumulateSelfCutscene()
+    {
+        if(lastSampleSelfWatching) selfCutsceneTime += stopwatch.Elapsed - lastSampleAt;
+    }
+
+    private static bool IsLocalPlayerInCutscene()
+        => Svc.Condition[ConditionFlag.OccupiedInCutSceneEvent]
+        || Svc.Condition[ConditionFlag.WatchingCutscene]
+        || Svc.Condition[ConditionFlag.WatchingCutscene78];
 
     private static bool IsAnyPartyMemberWatchingCutscene(uint localEntityId)
     {

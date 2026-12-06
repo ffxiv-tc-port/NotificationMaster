@@ -143,6 +143,8 @@ internal class Configuration : IEzConfig
     public SoundSettings partyCutscene_SoundSettings = new();
     public bool partyCutscene_AlwaysExecute = true;
     public bool partyCutscene_TataruPraise = true;
+    /// <summary>計時期間自己也在看過場超過一半（或隊友看完時自己還在看）就不通知。</summary>
+    public bool partyCutscene_SkipIfSelfWatching = true;
 
     public bool countdown_Enable = false;
     public bool countdown_ShowToastNotification = true;
