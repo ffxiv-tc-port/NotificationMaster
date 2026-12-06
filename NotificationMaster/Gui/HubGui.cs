@@ -45,6 +45,12 @@ internal partial class ConfigGui
         ImGui.TextWrapped("這一頁不影響上面那些分頁——NotificationMaster 自己的通知還是各自照原本的設定走。");
         ImGui.Separator();
 
+        ImGui.Checkbox("允許其他插件經本插件送 HTTP", ref p.cfg.ipc_AllowHttpRequests);
+        Static.ImGuiTextTooltip(
+            "其他插件可以透過 IPC 叫 NotificationMaster 代送任意網址的 HTTP 請求（不經這裡的 webhook 設定）。\n"
+            + "目前沒有已知的插件使用這個功能。關著時這類請求一律拒絕，log 會記下是哪個插件要求的。");
+        ImGui.Separator();
+
         ImGui.Checkbox("啟用通知樞紐", ref p.cfg.hub_Enable);
         Static.ImGuiTextTooltip(
             "關掉之後，別的插件送進來的通知一律不處理（它們自己不會出錯，只是這裡不響）。\n"

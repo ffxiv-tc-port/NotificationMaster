@@ -210,6 +210,9 @@ internal class Configuration : IEzConfig
     /// </remarks>
     public int hub_ThrottleMs = 3000;
 
+    /// <summary>允許其他插件經 IPC 叫本插件送任意 HTTP。預設關；缺鍵的既有設定檔也取這個初始值。</summary>
+    public bool ipc_AllowHttpRequests = false;
+
     public void Initialize(IDalamudPluginInterface pluginInterface)
     {
         this.pluginInterface = pluginInterface;
