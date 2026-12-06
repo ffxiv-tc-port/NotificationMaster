@@ -225,6 +225,7 @@ public class NotificationMaster : IDalamudPlugin
         Safe(() => Hub?.Dispose());
         Safe(() => ThreadUpdActivated?.Dispose());
         Safe(() => audioPlayer?.Dispose());
+        Safe(() => httpMaster?.Dispose());
         Safe(() => cfg?.Save());
         Safe(() => configGui?.Dispose());
         Safe(() => Svc.Commands.RemoveHandler("/pnotify"));
