@@ -19,4 +19,3 @@ global using System.Text;
 global using System.Threading.Tasks;
 global using static ECommons.GenericHelpers;
 global using static NotificationMaster.NotificationMaster;
-global using CSFramework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework;

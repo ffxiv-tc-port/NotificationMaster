@@ -37,7 +37,6 @@ public class NotificationMaster : IDalamudPlugin
     internal static NotificationMaster P;
 
     internal IPC IPC;
-    internal NotificationMasterApi NotificationMasterApi;
 
     /// <summary>分類感知的通知樞紐（給<b>別的外掛</b>送通知進來用）。</summary>
     /// <remarks>📌 本外掛自己的 notificator 刻意不走這裡，見 <see cref="NotificationHub"/>。</remarks>
@@ -92,7 +91,6 @@ public class NotificationMaster : IDalamudPlugin
             // IPC 端點會讀 httpMaster／audioPlayer，所以仍放在它們建好之後。
             IPC = new();
             Hub = new();
-            NotificationMasterApi = new(Svc.PluginInterface);
             EzIPC.Init(this);
 
             StartModule("gp", cfg.gp_Enable, GpNotify.Setup);

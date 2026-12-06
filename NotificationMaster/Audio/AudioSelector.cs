@@ -81,15 +81,10 @@ internal class AudioSelector
         try
         {
             var directory = Path.GetDirectoryName(path);
-            if(!string.IsNullOrEmpty(directory)) return null;
+            if(!string.IsNullOrEmpty(directory)) return directory;
             return Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
         }
         catch(Exception) { }
         return null;
-    }
-
-    private class Win32Window
-    {
-        public IntPtr Handle { get; set; }
     }
 }
