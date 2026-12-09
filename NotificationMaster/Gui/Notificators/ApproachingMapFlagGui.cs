@@ -12,6 +12,7 @@ internal unsafe partial class ConfigGui
         {
             ApproachingMapFlag.Setup(p.cfg.mapFlag_Enable, p);
         }
+        FoldHelp("When getting close to map flag if FFXIV is running in background:".Loc());
         if(p.cfg.mapFlag_Enable)
         {
             var curPosCont = ImGui.GetCursorPos();
@@ -42,17 +43,15 @@ internal unsafe partial class ConfigGui
             }
             ImGui.PopStyleColor();
             ImGui.SetCursorPos(curPosCont);
-            ImGui.Text("When getting close to map flag if FFXIV is running in background:".Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.mapFlag_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.mapFlag_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.mapFlag_AutoActivateWindow);
             ImGui.Checkbox("Execute actions even if game is active".Loc(), ref p.cfg.mapFlag_AlwaysExecute);
-            ImGui.Checkbox("Ask Tataru to remind you when this triggers (requires TataruPraise)".Loc(), ref p.cfg.mapFlag_TataruPraise);
-            if(ImGui.IsItemHovered()) ImGui.SetTooltip("Plays a TataruPraise voice line through IPC, under the same conditions as the actions above. Silently skipped if TataruPraise is not installed or is turned off.".Loc());
+            DrawTataruPraiseOption(ref p.cfg.mapFlag_TataruPraise, alsoInForeground: false);
             ForegroundWarning(p.cfg.mapFlag_AutoActivateWindow);
             ImGui.SetNextItemWidth(100f);
             ImGui.DragInt("Distance to marker".Loc(), ref p.cfg.mapFlag_TriggerDistance);
-            ImGui.Text("Note: this is in-game coordinates distance, not map coordinates distance.".Loc());
+            FoldHelp("Note: this is in-game coordinates distance, not map coordinates distance.".Loc());
             if(p.mapFlag.isFlagSet && Svc.ClientState.TerritoryType == p.mapFlag.flagTerritory)
             {
                 ImGui.Text("You are currently ?? yalms away from currently set marker.".Loc($"{distance:0}"));

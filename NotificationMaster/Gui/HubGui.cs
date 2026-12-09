@@ -41,12 +41,12 @@ internal partial class ConfigGui
 
     internal void DrawHubConfig()
     {
-        ImGui.TextWrapped("通知樞紐讓「別的插件」把它們的事件送進來，由這張表決定要用哪些管道通知你。");
-        ImGui.TextWrapped("這一頁不影響上面那些分頁——NotificationMaster 自己的通知還是各自照原本的設定走。");
         ImGui.TextColored(ImGuiColors.DalamudGrey, "目前沒有插件使用通知樞紐，這一頁的設定暫時不會有作用。");
         Static.ImGuiTextTooltip(
             "AutoRetainer、ICE、Questionable 都評估過、刻意不接：樞紐預設會請 TataruPraise 念一句，\n"
             + "和它們自己的語音提示會念兩次。");
+        FoldHelp("通知樞紐讓「別的插件」把它們的事件送進來，由這張表決定要用哪些管道通知你。",
+            "這一頁不影響上面那些分頁——NotificationMaster 自己的通知還是各自照原本的設定走。");
         ImGui.Separator();
 
         ImGui.Checkbox("允許其他插件經本插件送 HTTP", ref p.cfg.ipc_AllowHttpRequests);
@@ -173,7 +173,7 @@ internal partial class ConfigGui
                 HubColumns[i].Set(shown, value);
                 changed = true;
             }
-            Static.ImGuiTextTooltip($"{category} - {HubColumns[i].Tip}");
+            if(ImGui.IsItemHovered()) Static.ImGuiTextTooltip($"{category} - {HubColumns[i].Tip}");
         }
 
         ImGui.TableSetColumnIndex(HubColumns.Length + 1);

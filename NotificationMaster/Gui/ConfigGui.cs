@@ -56,6 +56,8 @@ internal partial class ConfigGui : IDisposable
                     {
                         ImGui.TextColored(ImGuiColors.DalamudRed, "設定檔讀不到也無法備份：這次使用預設設定，變更不會存檔（原檔保持不動）。");
                     }
+                    RefreshPluginPresence();
+                    ImGui.Checkbox("Show all descriptions".Loc(), ref p.cfg.ui_ShowAllDescriptions);
                     ImGui.BeginTabBar("##NMtabs");
                     DrawTab("GP replenish".Loc(), DrawGpNotify, p.cfg.gp_Enable);
                     DrawTab("Cutscene ending".Loc(), DrawCutsceneConfig, p.cfg.cutscene_Enable);

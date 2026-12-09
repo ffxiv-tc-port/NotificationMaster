@@ -19,3 +19,4 @@ global using System.Text;
 global using System.Threading.Tasks;
 global using static ECommons.GenericHelpers;
 global using static NotificationMaster.NotificationMaster;
+global using TcUiKit;

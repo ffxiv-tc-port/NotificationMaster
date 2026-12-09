@@ -8,9 +8,9 @@ internal partial class ConfigGui
         {
             CutsceneEnded.Setup(p.cfg.cutscene_Enable, p);
         }
+        FoldHelp("When cutscene ends do the following if FFXIV is running in background:".Loc());
         if(p.cfg.cutscene_Enable)
         {
-            ImGui.Text("When cutscene ends do the following if FFXIV is running in background:".Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.cutscene_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.cutscene_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.cutscene_AutoActivateWindow);

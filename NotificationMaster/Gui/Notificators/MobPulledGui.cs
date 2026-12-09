@@ -13,6 +13,9 @@ internal partial class ConfigGui
         {
             MobPulled.Setup(p.cfg.mobPulled_Enable, p);
         }
+        FoldHelp((p.cfg.mobPulled_AlwaysExecute
+            ? "When mob from list in specified zones is pulled, do the following:"
+            : "When mob from list in specified zones is pulled, do the following if FFXIV is running in background:").Loc());
         if(p.cfg.mobPulled_Enable)
         {
             tCounter = 0;
@@ -23,12 +26,10 @@ internal partial class ConfigGui
                 p.mobPulled.RebuildMobNames();
                 p.mobPulled.ClearIgnoredMobs();
             }
-            ImGui.TextColored(ImGuiColors.DalamudOrange, ("Please note that is required that you CAN SEE the mob for plugin to detect it's pull.\n" +
+            ImGui.TextColored(ImGuiColors.DalamudOrange, "Please note that is required that you CAN SEE the mob for plugin to detect it's pull.".Loc());
+            TcUi.InfoMarker(("Please note that is required that you CAN SEE the mob for plugin to detect it's pull.\n" +
                 "If your area is extremely congested, A ranks may disappear.\n" +
                 "S/SS should always be visible, however. Solution to this problem will come at a later date.").Loc());
-            ImGui.Text((p.cfg.mobPulled_AlwaysExecute
-                ? "When mob from list in specified zones is pulled, do the following:"
-                : "When mob from list in specified zones is pulled, do the following if FFXIV is running in background:").Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.mobPulled_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.mobPulled_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.mobPulled_AutoActivateWindow);

@@ -20,16 +20,15 @@ internal partial class ConfigGui
         {
             ChatMessage.Setup(p.cfg.chatMessage_Enable, p);
         }
+        FoldHelp("When chat message matching any rule received, if FFXIV is running in background:".Loc());
         if(p.cfg.chatMessage_Enable)
         {
             //ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(0xff0000ff), "Triggers are paused while configuration is open.");
-            ImGui.TextWrapped("When chat message matching any rule received, if FFXIV is running in background:".Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.chatMessage_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.chatMessage_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.chatMessage_AutoActivateWindow);
             ImGui.Checkbox("Execute actions even if game is active".Loc(), ref p.cfg.chatMessage_AlwaysExecute);
-            ImGui.Checkbox("Ask Tataru to remind you when this triggers (requires TataruPraise)".Loc(), ref p.cfg.chatMessage_TataruPraise);
-            if(ImGui.IsItemHovered()) ImGui.SetTooltip("Plays a TataruPraise voice line through IPC, under the same conditions as the actions above. Silently skipped if TataruPraise is not installed or is turned off.".Loc());
+            DrawTataruPraiseOption(ref p.cfg.chatMessage_TataruPraise, alsoInForeground: false);
             ForegroundWarning(p.cfg.chatMessage_AutoActivateWindow);
             DrawSoundSettings(ref p.cfg.chatMessage_SoundSettings);
             DrawHttpMaster(p.cfg.chatMessage_HttpRequests, ref p.cfg.chatMessage_HttpRequestsEnable,

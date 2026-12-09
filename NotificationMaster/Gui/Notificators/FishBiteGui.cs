@@ -8,9 +8,9 @@ internal partial class ConfigGui
         {
             FishBite.Setup(p.cfg.fishBite_Enable, p);
         }
+        FoldHelp("When a fish bites, do the following:".Loc());
         if (p.cfg.fishBite_Enable)
         {
-            ImGui.Text("When a fish bites, do the following:".Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.fishBite_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.fishBite_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.fishBite_AutoActivateWindow);

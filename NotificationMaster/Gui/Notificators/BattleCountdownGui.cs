@@ -8,9 +8,9 @@ internal partial class ConfigGui
         {
             BattleCountdown.Setup(p.cfg.countdown_Enable, p);
         }
+        FoldHelp("When a party member starts a battle countdown, do the following if FFXIV is running in background:".Loc());
         if(p.cfg.countdown_Enable)
         {
-            ImGui.Text("When a party member starts a battle countdown, do the following if FFXIV is running in background:".Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.countdown_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.countdown_FlashTrayIcon);
             ImGui.Checkbox("Bring FFXIV to foreground".Loc(), ref p.cfg.countdown_AutoActivateWindow);

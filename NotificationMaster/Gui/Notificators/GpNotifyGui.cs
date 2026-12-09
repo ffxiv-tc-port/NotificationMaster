@@ -25,16 +25,13 @@ internal unsafe partial class ConfigGui
             ImGui.SetCursorPos(curPosCont);
             ImGui.SetNextItemWidth(100f);
             ImGui.DragInt("Notify upon reaching this amount of GP".Loc(), ref p.cfg.gp_GPTreshold, 1f, 0, 10000);
-            ImGui.Text("Use command /gp <number> to quickly change this amount".Loc());
+            FoldHelp("Use command /gp <number> to quickly change this amount".Loc());
             ImGui.SetNextItemWidth(100f);
             ImGui.DragInt("Potion capacity".Loc(), ref p.cfg.gp_PotionCapacity, 1f, 0, 1000);
             ImGui.SetNextItemWidth(100f);
             ImGui.DragInt("Tolerance".Loc(), ref p.cfg.gp_Tolerance, 1f, 0, 100);
             ImGui.Checkbox("Suppress notification if no potential gathering places are around".Loc(), ref p.cfg.gp_SuppressIfNoNodes);
-            if(ImGui.IsItemHovered())
-            {
-                ImGui.SetTooltip("If your GP is lower than targeted by not more than this amount, notification will not be sent upon regaining it.".Loc());
-            }
+            TcUi.HoverTip("If your GP is lower than targeted by not more than this amount, notification will not be sent upon regaining it.".Loc());
             ImGui.Text("Notification options:".Loc());
             ImGui.Checkbox("Show tray notification".Loc(), ref p.cfg.gp_ShowToastNotification);
             ImGui.Checkbox("Flash taskbar icon".Loc(), ref p.cfg.gp_FlashTrayIcon);
