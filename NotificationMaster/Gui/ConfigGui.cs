@@ -43,7 +43,7 @@ internal partial class ConfigGui : IDisposable
         if(open)
         {
 
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, new Vector2(650f, 200f));
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, new Vector2(TcUi.Px(650f), TcUi.Px(200f)));
             if(ImGui.Begin("NotificationMaster configuration".Loc(), ref open))
             {
                 if(p.fileSelector.IsSelecting())
