@@ -17,26 +17,26 @@ internal unsafe partial class ConfigGui
         {
             var curPosCont = ImGui.GetCursorPos();
             var distance = 0f;
-            ImGui.SetCursorPos(new Vector2(500f, curPosEnable.Y));
+            ImGui.SetCursorPos(new Vector2(TcUi.Px(500f), curPosEnable.Y));
             ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudGrey);
             ImGui.Text("Debug info: ".Loc());
-            ImGui.SetCursorPosX(500f);
+            ImGui.SetCursorPosX(TcUi.Px(500f));
             ImGui.Text("Flag state: ??".Loc(p.mapFlag.isFlagSet));
-            ImGui.SetCursorPosX(500f);
+            ImGui.SetCursorPosX(TcUi.Px(500f));
             ImGui.Text("Flag territory: ??".Loc(p.mapFlag.flagTerritory));
-            ImGui.SetCursorPosX(500f);
+            ImGui.SetCursorPosX(TcUi.Px(500f));
             ImGui.Text("Flag X: ??".Loc(p.mapFlag.flagX));
-            ImGui.SetCursorPosX(500f);
+            ImGui.SetCursorPosX(TcUi.Px(500f));
             ImGui.Text("Flag Y: ??".Loc(p.mapFlag.flagY));
             if(Svc.Objects.LocalPlayer != null)
             {
-                ImGui.SetCursorPosX(500f);
+                ImGui.SetCursorPosX(TcUi.Px(500f));
                 ImGui.Text("Player X: ??".Loc(Svc.Objects.LocalPlayer.Position.X));
-                ImGui.SetCursorPosX(500f);
+                ImGui.SetCursorPosX(TcUi.Px(500f));
                 ImGui.Text("Player Y: ??".Loc(Svc.Objects.LocalPlayer.Position.Z));
-                ImGui.SetCursorPosX(500f);
+                ImGui.SetCursorPosX(TcUi.Px(500f));
                 ImGui.Text("Territory: ??".Loc(Svc.ClientState.TerritoryType));
-                ImGui.SetCursorPosX(500f);
+                ImGui.SetCursorPosX(TcUi.Px(500f));
                 distance = Vector2.Distance(new Vector2(p.mapFlag.flagX, p.mapFlag.flagY),
                     new Vector2(Svc.Objects.LocalPlayer.Position.X, Svc.Objects.LocalPlayer.Position.Z));
                 ImGui.Text("Distance: ??".Loc(distance));
@@ -49,7 +49,7 @@ internal unsafe partial class ConfigGui
             ImGui.Checkbox("Execute actions even if game is active".Loc(), ref p.cfg.mapFlag_AlwaysExecute);
             DrawTataruPraiseOption(ref p.cfg.mapFlag_TataruPraise, alsoInForeground: false);
             ForegroundWarning(p.cfg.mapFlag_AutoActivateWindow);
-            ImGui.SetNextItemWidth(100f);
+            ImGui.SetNextItemWidth(TcUi.Px(100f));
             ImGui.DragInt("Distance to marker".Loc(), ref p.cfg.mapFlag_TriggerDistance);
             FoldHelp("Note: this is in-game coordinates distance, not map coordinates distance.".Loc());
             if(p.mapFlag.isFlagSet && Svc.ClientState.TerritoryType == p.mapFlag.flagTerritory)
@@ -61,7 +61,7 @@ internal unsafe partial class ConfigGui
                 ImGui.Text("Set flag on your map to see your current distance to it".Loc());
             }
             ImGui.Checkbox("Also trigger on crossing X/Y flag axis before reaching set distance".Loc(), ref p.cfg.mapFlag_TriggerOnCross);
-            ImGui.SetNextItemWidth(100f);
+            ImGui.SetNextItemWidth(TcUi.Px(100f));
             ImGui.DragInt("Axis cross tolerance".Loc(), ref p.cfg.mapFlag_CrossDelta);
             DrawSoundSettings(ref p.cfg.mapFlag_SoundSettings);
             DrawHttpMaster(p.cfg.mapFlag_HttpRequests, ref p.cfg.mapFlag_HttpRequestsEnable,

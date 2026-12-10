@@ -62,7 +62,7 @@ internal partial class ConfigGui
 
         if(!p.cfg.hub_Enable) return;
 
-        ImGui.SetNextItemWidth(140f);
+        ImGui.SetNextItemWidth(TcUi.Px(140f));
         ImGui.InputInt("同一事件的最短間隔（毫秒）", ref p.cfg.hub_ThrottleMs, 250, 1000);
         if(p.cfg.hub_ThrottleMs < 0) p.cfg.hub_ThrottleMs = 0;
         Static.ImGuiTextTooltip(
@@ -105,15 +105,15 @@ internal partial class ConfigGui
             | ImGuiTableFlags.ScrollY;
 
         // 高度留給下面的音效/HTTP 區塊；矩陣自己捲。
-        var height = Math.Min(ImGui.GetContentRegionAvail().Y - 60f, 420f);
-        if(height < 120f) height = 120f;
+        var height = Math.Min(ImGui.GetContentRegionAvail().Y - TcUi.Px(60f), TcUi.Px(420f));
+        if(height < TcUi.Px(120f)) height = TcUi.Px(120f);
 
         if(!ImGui.BeginTable("##NMHubMatrix", HubColumns.Length + 2, flags, new Vector2(0f, height))) return;
 
         ImGui.TableSetupScrollFreeze(1, 1);
         ImGui.TableSetupColumn("事件", ImGuiTableColumnFlags.WidthStretch);
-        foreach(var col in HubColumns) ImGui.TableSetupColumn(col.Head, ImGuiTableColumnFlags.WidthFixed, 28f);
-        ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 24f);
+        foreach(var col in HubColumns) ImGui.TableSetupColumn(col.Head, ImGuiTableColumnFlags.WidthFixed, TcUi.Px(28f));
+        ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, TcUi.Px(24f));
 
         // 自己畫表頭：要在每個欄名上掛 tooltip，TableHeadersRow 做不到。
         ImGui.TableNextRow(ImGuiTableRowFlags.Headers);

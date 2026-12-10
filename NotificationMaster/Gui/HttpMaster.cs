@@ -38,13 +38,13 @@ internal partial class ConfigGui
                 ImGui.SameLine();
                 ImGui.Text("URL:".Loc());
                 ImGui.SameLine();
-                ImGui.SetNextItemWidth(100f);
+                ImGui.SetNextItemWidth(TcUi.Px(100f));
                 ImGui.Combo("##type" + i, ref e.Type, HttpTypes, HttpTypes.Length);
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
                 ImGui.InputText("##url" + i, ref e.URI, 100000);
                 ImGui.Text("Content:".Loc());
-                ImGui.InputTextMultiline("##MultilineContent" + i, ref e.Content, 1000000, new Vector2(ImGui.GetContentRegionAvail().X, Math.Min((e.Content.Split('\n').Length + 1) * ImGui.CalcTextSize("AAAAAAAA").Y, 300f)));
+                ImGui.InputTextMultiline("##MultilineContent" + i, ref e.Content, 1000000, new Vector2(ImGui.GetContentRegionAvail().X, Math.Min((e.Content.Split('\n').Length + 1) * ImGui.CalcTextSize("AAAAAAAA").Y, TcUi.Px(300f))));
                 ImGui.Separator();
             }
             try

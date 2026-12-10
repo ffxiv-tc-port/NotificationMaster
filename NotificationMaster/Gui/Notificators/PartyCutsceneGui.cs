@@ -17,7 +17,7 @@ internal partial class ConfigGui
             ImGui.Checkbox("Execute actions even if game is active".Loc(), ref p.cfg.partyCutscene_AlwaysExecute);
             DrawTataruPraiseOption(ref p.cfg.partyCutscene_TataruPraise, alsoInForeground: true);
             ImGui.Checkbox("Show chat message".Loc(), ref p.cfg.partyCutscene_ChatMessage);
-            ImGui.SetNextItemWidth(150f);
+            ImGui.SetNextItemWidth(TcUi.Px(150f));
             ImGui.SliderInt("Minimum cutscene duration to trigger notification, seconds".Loc(), ref p.cfg.partyCutscene_MinSeconds, 1, 30);
             ImGui.Checkbox("自己也在看過場時不通知", ref p.cfg.partyCutscene_SkipIfSelfWatching);
             Static.ImGuiTextTooltip(

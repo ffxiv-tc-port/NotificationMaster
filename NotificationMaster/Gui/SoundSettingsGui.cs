@@ -9,7 +9,7 @@ internal partial class ConfigGui
         {
             ImGui.Text("Path to file: ".Loc());
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - 100);
+            ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - TcUi.Px(100));
             ImGui.InputText("##PathToFile", ref settings.SoundPath, 1000);
             ImGui.SameLine();
             if(ImGui.Button("Browse...".Loc()))

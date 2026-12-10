@@ -23,7 +23,7 @@ internal unsafe partial class ConfigGui
             ImGui.Checkbox("Execute actions even if game is active".Loc(), ref p.cfg.arrived_AlwaysExecute);
             DrawTataruPraiseOption(ref p.cfg.arrived_TataruPraise, alsoInForeground: false);
             ForegroundWarning(p.cfg.arrived_AutoActivateWindow);
-            ImGui.SetNextItemWidth(100f);
+            ImGui.SetNextItemWidth(TcUi.Px(100f));
             ImGui.DragFloat("Debounce (seconds)".Loc(), ref p.cfg.arrived_DebounceSeconds, 0.1f, 0.3f, 10f, "%.1f");
             TcUi.HoverTip("How long navigation has to stay stopped before this counts as 'arrived' rather than a mid-route recalculation (which briefly stops and restarts the path). Raise this if you get false triggers while still moving.".Loc());
             DrawSoundSettings(ref p.cfg.arrived_SoundSettings);

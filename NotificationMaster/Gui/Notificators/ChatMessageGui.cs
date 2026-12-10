@@ -81,7 +81,7 @@ internal partial class ConfigGui
                                 elem.ChatTypes.Remove(e);
                             }
                         }
-                        ImGui.SetNextItemWidth(50f);
+                        ImGui.SetNextItemWidth(TcUi.Px(50f));
                         ImGui.InputInt("##typecustom" + i, ref CustomTypeToAdd, 0, 0);
                         ImGui.SameLine();
                         if(ImGui.Button("Add custom type".Loc()))

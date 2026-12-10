@@ -67,7 +67,7 @@ internal partial class ConfigGui
                 }
                 ImGui.TextColored(ImGuiColors.DalamudOrange, "Add mobs (one per line; case sensitive; extra spaces will be trimmed; duplicates will be removed)".Loc());
                 ImGui.InputTextMultiline("##addMobs", ref mobsToAdd, 100000,
-                    new Vector2(ImGui.GetContentRegionAvail().X, Math.Min((mobsToAdd.Split('\n').Length + 1) * ImGui.CalcTextSize("AAAAAAAA").Y, 300f)));
+                    new Vector2(ImGui.GetContentRegionAvail().X, Math.Min((mobsToAdd.Split('\n').Length + 1) * ImGui.CalcTextSize("AAAAAAAA").Y, TcUi.Px(300f))));
                 if(ImGui.Button("Add mobs".Loc()))
                 {
                     foreach(var mob in mobsToAdd.Split("\n"))
@@ -86,7 +86,7 @@ internal partial class ConfigGui
 
             if(ImGui.CollapsingHeader("List of territories where module will be enabled, currently has ?? entries".Loc(p.cfg.mobPulled_Territories.Count) + "###MPListOfTerr"))
             {
-                ImGui.SetNextItemWidth(200f);
+                ImGui.SetNextItemWidth(TcUi.Px(200f));
                 ImGui.InputTextWithHint("##terrSearch", "Filter...".Loc(), ref terrSearchOptions.filter, 100);
                 ImGui.SameLine();
                 ImGui.Checkbox("Only world zones".Loc(), ref terrSearchOptions.onlyWorld);
