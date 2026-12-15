@@ -46,7 +46,7 @@ internal class AudioSelector
                     ofn.maxFileTitle = ofn.fileTitle.Length;
 
                     ofn.initialDir = TryGetFolderFromPath(settings.SoundPath);
-                    ofn.title = "Select a sound file";
+                    ofn.title = "Select a sound file".Loc();
 
                     PluginLog.Information("Preparing to call winapi");
                     if(Native.GetOpenFileName(ofn))
@@ -63,7 +63,7 @@ internal class AudioSelector
                     PluginLog.Error(e.Message + "\n" + e.StackTrace ?? "");
                     new TickScheduler(delegate
                     {
-                        Notify.Error($"Error: {e.Message}");
+                        Notify.Error("Error: ??".Loc(e.Message));
                     });
                 }
                 SelectorSemaphore.Release();
@@ -72,7 +72,7 @@ internal class AudioSelector
         }
         else
         {
-            Notify.Error("Failed to open file dialog");
+            Notify.Error("Failed to open file dialog".Loc());
         }
     }
 
@@ -81,15 +81,10 @@ internal class AudioSelector
         try
         {
             var directory = Path.GetDirectoryName(path);
-            if(!string.IsNullOrEmpty(directory)) return null;
+            if(!string.IsNullOrEmpty(directory)) return directory;
             return Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
         }
         catch(Exception) { }
         return null;
-    }
-
-    private class Win32Window
-    {
-        public IntPtr Handle { get; set; }
     }
 }

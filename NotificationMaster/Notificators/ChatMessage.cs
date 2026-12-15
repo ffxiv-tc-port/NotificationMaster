@@ -1,7 +1,5 @@
-﻿using Dalamud.Game.Chat;
-using Dalamud.Game.Text;
+﻿using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
-using System.Text.RegularExpressions;
 
 namespace NotificationMaster;
 
@@ -22,11 +20,8 @@ internal class ChatMessage : IDisposable
         Svc.Chat.ChatMessage += Chat_ChatMessage;
     }
 
-    private void Chat_ChatMessage(IHandleableChatMessage cm)
+    private void Chat_ChatMessage(XivChatType type, int timestamp, ref SeString sender, ref SeString message, ref bool isHandled)
     {
-        var type = cm.LogKind;
-        var sender = cm.Sender;
-        var message = cm.Message;
         if(p.configGui.open)
         {
             if(!pause) ChatLog.AddShifting(((ushort)type, sender.ToString(), message.ToString()));
@@ -38,24 +33,25 @@ internal class ChatMessage : IDisposable
             {
                 var senderFullStr = sender.ToString();
                 var messageFullStr = message.ToString();
+                // 一則訊息可能同時命中多條規則，但只念一次。
+                var praised = false;
+                var rawType = (ushort)type;
                 foreach(var e in p.cfg.chatMessage_Elements)
                 {
-                    if(
-                        (e.ChatTypes.Count == 0 || e.ChatTypes.Contains((ushort)type))
-                        && (e.MessageStr == ""
-                            //|| (e.MessageStr == "" && messageFullStr == "")
-                            || (e.CompareType == 0 && messageFullStr.Contains(e.MessageStr, StringComparison.Ordinal))
-                            || (e.CompareType == 1 && messageFullStr.Contains(e.MessageStr, StringComparison.OrdinalIgnoreCase))
-                            || (e.CompareType == 2 && Regex.IsMatch(messageFullStr, e.MessageStr))
-                        )
-                        && (e.SenderStr == ""
-                            //|| (e.SenderStr == "" && senderFullStr == "")
-                            || (e.CompareType == 0 && senderFullStr.Contains(e.SenderStr, StringComparison.Ordinal))
-                            || (e.CompareType == 1 && senderFullStr.Contains(e.SenderStr, StringComparison.OrdinalIgnoreCase))
-                            || (e.CompareType == 2 && Regex.IsMatch(senderFullStr, e.SenderStr))
-                        )
-                    )
+                    var matched = ChatRuleMatcher.Matches(e, rawType, senderFullStr, messageFullStr, out var timedOut);
+                    if(timedOut) LogTimeoutOnce(e);
+                    if(!matched) continue;
+                    // 每條規則各自隔離：一條擲例外不能讓後面的規則與同插件的倒數處理器跟著跳過。
+                    try
                     {
+                        // 沿用這條規則既有的比對條件（頻道／寄件者／訊息內容）才會走到這裡。
+                        // ⚠️ 與其他模組不同，整個比對迴圈本來就包在「遊戲不在前景」的閘門裡，
+                        // 所以語音同樣跟著那個閘門走。
+                        if(p.cfg.chatMessage_TataruPraise && !praised)
+                        {
+                            praised = true;
+                            TataruPraiseBridge.Praise(TataruPraiseBridge.CategoryChatMessage);
+                        }
                         if(p.cfg.chatMessage_FlashTrayIcon && !e.NoFlash)
                         {
                             Native.Impl.FlashWindow();
@@ -63,7 +59,8 @@ internal class ChatMessage : IDisposable
                         if(p.cfg.chatMessage_AutoActivateWindow && !e.NoForeground) Native.Impl.Activate();
                         if(p.cfg.chatMessage_ShowToastNotification && !e.NoToast)
                         {
-                            TrayIconManager.ShowToast(messageFullStr, "Message" + (senderFullStr == "" ? "" : $" from {senderFullStr}"));
+                            // 系統匣氣球的內文不可為空（WinForms 會擲例外）；只有圖示或連結的訊息純文字是空的。
+                            TrayIconManager.ShowToast(messageFullStr == "" ? "（空白訊息）" : messageFullStr, senderFullStr == "" ? "Message".Loc() : "Message from ??".Loc(senderFullStr));
                         }
                         if(p.cfg.chatMessage_HttpRequestsEnable && !e.NoHTTP)
                         {
@@ -81,9 +78,27 @@ internal class ChatMessage : IDisposable
                             p.audioPlayer.Play(p.cfg.chatMessage_SoundSettings);
                         }
                     }
+                    catch(Exception ex)
+                    {
+                        if(!ruleFailureLogged)
+                        {
+                            ruleFailureLogged = true;
+                            PluginLog.Error($"[NotificationMaster] 聊天規則命中後通知失敗（之後同樣的失敗不再記）：{ex}");
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private bool ruleFailureLogged = false;
+    private readonly HashSet<string> timeoutLogged = new(StringComparer.Ordinal);
+
+    private void LogTimeoutOnce(ChatMessageElement e)
+    {
+        var key = $"{e.SenderStr}\u0001{e.MessageStr}";
+        if(!timeoutLogged.Add(key)) return;
+        PluginLog.Information($"[NotificationMaster] 聊天規則的正規表示式比對超過 {ChatRuleMatcher.RegexTimeout.TotalMilliseconds:F0} 毫秒，這次略過該規則（寄件者樣式「{e.SenderStr}」、訊息樣式「{e.MessageStr}」；同一條只記一次）。");
     }
 
     internal static void Setup(bool enable, NotificationMaster p)

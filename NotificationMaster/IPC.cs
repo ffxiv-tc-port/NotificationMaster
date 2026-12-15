@@ -6,6 +6,8 @@ namespace NotificationMaster;
 
 internal class IPC
 {
+    private static readonly HashSet<string> DeniedHttpCallers = [];
+
     internal IPC()
     {
         EzIPC.Init(this);
@@ -110,6 +112,14 @@ internal class IPC
     [EzIPC(NMAPINames.SendHttpRequest, false)]
     private bool SendHttpRequests(string requesterPlugin, List<HttpRequestElement> elements, string[][] replacements)
     {
+        // 端點名與型別不可改（跨插件 IPC 同名改型別＝對方型別不符）；關著時只回 false。
+        if(P?.cfg == null || !P.cfg.ipc_AllowHttpRequests)
+        {
+            bool first;
+            lock(DeniedHttpCallers) first = DeniedHttpCallers.Add(requesterPlugin ?? "");
+            if(first) PluginLog.Information($"[NotificationMaster] {requesterPlugin} 要求經本插件送 HTTP，但「允許其他插件經本插件送 HTTP」關著，已拒絕（同一個插件只記這一次）。");
+            return false;
+        }
         PluginLog.Debug($"{requesterPlugin} requests to send HTTP requests:\n{elements.Print("\n")}");
         replacements ??= [];
         try

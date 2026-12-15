@@ -26,10 +26,15 @@ internal unsafe class PartyFinder : IDisposable
     public PartyFinder(NotificationMaster plugin)
     {
         p = plugin;
-        Svc.Framework.Update += Tick;
-
         Svc.Hook.InitializeFromAttributes(this);
+        if(ShowLogMessageHook == null)
+        {
+            // 特徵碼解不到（改版）：整個模組停用，不留半套的人數通知。
+            PluginLog.Information("[NotificationMaster] 招募模組特徵碼解不到，這個模組停用（其他模組不受影響）。");
+            return;
+        }
         ShowLogMessageHook.Enable();
+        Svc.Framework.Update += Tick;
     }
 
     private void Tick(object _)
@@ -45,7 +50,7 @@ internal unsafe class PartyFinder : IDisposable
 
         if(oldCount > 1 && memberCount == 1)
         {
-            Notify("Party disbanded.");
+            Notify("Party disbanded.".Loc());
             return;
         }
 
@@ -59,49 +64,81 @@ internal unsafe class PartyFinder : IDisposable
         {
             if(oldCount > memberCount)
             {
-                Notify("A player has left the party.");
+                Notify("A player has left the party.".Loc());
             }
             else
             {
-                Notify("A player has joined the party.");
+                Notify("A player has joined the party.".Loc());
             }
         }
     }
 
     private void ShowLogMessageDetour(RaptureLogModule* module, uint id)
     {
-        ShowLogMessageHook.Original(module, id);
+        ShowLogMessageHook.OriginalDisposeSafe(module, id);
 
-        if(p.cfg.partyFinder_Delisted && (id == 981 || id == 982 || id == 985 || id == 986 || id == 7448))
+        // 🔴 原函式之後的通知扇出全在 try 內：例外穿回原生碼＝遊戲結束。
+        try
         {
-            Notify("Party recruitment ended.");
+            if(p.cfg.partyFinder_Delisted && Array.IndexOf(DelistedMessageIds, id) >= 0)
+            {
+                Notify("Party recruitment ended.".Loc());
+            }
+            else if(Array.IndexOf(FilledMessageIds, id) >= 0)
+            {
+                Notify("Party recruitment ended. All places have been filled.".Loc());
+            }
         }
-        else if(id == 983 || id == 984 || id == 7451 || id == 7452)
+        catch(Exception e)
         {
-            Notify("Party recruitment ended. All places have been filled.");
+            LogNotifyFailureOnce(e);
         }
+    }
+
+    /// <summary>LogMessage 列：招募結束（含跨界小隊解散）。</summary>
+    internal static readonly uint[] DelistedMessageIds = [981, 982, 985, 986, 7448];
+    /// <summary>LogMessage 列：招募結束、隊員已經集齊。</summary>
+    internal static readonly uint[] FilledMessageIds = [983, 984, 7451, 7452];
+
+    private static bool notifyFailureLogged = false;
+
+    private static void LogNotifyFailureOnce(Exception e)
+    {
+        if(notifyFailureLogged) return;
+        notifyFailureLogged = true;
+        PluginLog.Error($"[NotificationMaster] 招募通知失敗（之後同樣的失敗不再記）：{e}");
     }
 
     private void Notify(string message)
     {
-        if(p.cfg.partyFinder_FlashTrayIcon)
+        try
         {
-            Native.Impl.FlashWindow();
-        }
+            if(p.PauseUntil > Environment.TickCount64) return;
+            if(!p.cfg.partyFinder_AlwaysExecute && Utils.IsApplicationActivated) return;
 
-        if(p.cfg.partyFinder_AutoActivateWindow)
-        {
-            Native.Impl.Activate();
-        }
+            if(p.cfg.partyFinder_FlashTrayIcon)
+            {
+                Native.Impl.FlashWindow();
+            }
 
-        if(p.cfg.partyFinder_ShowToastNotification)
-        {
-            TrayIconManager.ShowToast(message);
-        }
+            if(p.cfg.partyFinder_AutoActivateWindow)
+            {
+                Native.Impl.Activate();
+            }
 
-        if(p.cfg.partyFinder_SoundSettings.PlaySound)
+            if(p.cfg.partyFinder_ShowToastNotification)
+            {
+                TrayIconManager.ShowToast(message);
+            }
+
+            if(p.cfg.partyFinder_SoundSettings.PlaySound)
+            {
+                p.audioPlayer.Play(p.cfg.partyFinder_SoundSettings);
+            }
+        }
+        catch(Exception e)
         {
-            p.audioPlayer.Play(p.cfg.partyFinder_SoundSettings);
+            LogNotifyFailureOnce(e);
         }
     }
 

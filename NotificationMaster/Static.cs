@@ -57,7 +57,6 @@ internal static class Static
         int i;
         var len = s.Length;
         var sb = new StringBuilder(len + 4);
-        String t;
 
         for(i = 0; i < len; i += 1)
         {
@@ -91,8 +90,7 @@ internal static class Static
                 default:
                     if(c < ' ')
                     {
-                        t = "000" + String.Format("X", c);
-                        sb.Append("\\u" + t.Substring(t.Length - 4));
+                        sb.Append("\\u" + ((int)c).ToString("X4"));
                     }
                     else
                     {
